@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI હેલ્થ એનાલિસિસ</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #3498db; }
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f7; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); width: 100%; max-width: 500px; }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 25px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 10px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 18px; background: #27ae60; color: white; transition: 0.3s; }
+        
+        #resultBox { margin-top: 30px; display: none; }
+        .score-box { text-align: center; padding: 20px; border-radius: 15px; margin-bottom: 20px; color: white; }
+        .bmi-text { font-size: 20px; font-weight: bold; }
+        .percentage-text { font-size: 40px; font-weight: bold; margin: 10px 0; }
+        .advice-box { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-left: 6px solid #3498db; }
+        .advice-box strong { display: block; margin-bottom: 5px; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>AI હેલ્થ રિપોર્ટ</h1>
+    
+    <div class="input-group">
+        <label>નામ</label>
+        <input type="text" id="userName" placeholder="તમારું નામ">
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <div class="input-group" style="flex: 1;">
+            <label>જાતિ</label>
+            <select id="gender">
+                <option value="male">પુરુષ</option>
+                <option value="female">સ્ત્રી</option>
+            </select>
+        </div>
+        <div class="input-group" style="flex: 1;">
+            <label>ઉંમર</label>
+            <input type="number" id="age" placeholder="વર્ષ">
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <div class="input-group" style="flex: 1;">
+            <label>ઊંચાઈ (સેમી)</label>
+            <input type="number" id="height" placeholder="સેમી">
+        </div>
+        <div class="input-group" style="flex: 1;">
+            <label>વજન (કિલો)</label>
+            <input type="number" id="weight" placeholder="કિલો">
+        </div>
+    </div>
+
+    <button onclick="calculateAIHealth()">તમારો રિપોર્ટ જુઓ</button>
+
+    <div id="resultBox">
+        <div id="scoreColor" class="score-box">
+            <div id="welcome"></div>
+            <div class="bmi-text" id="bmiVal"></div>
+            <div class="percentage-text" id="percentVal"></div>
+            <div id="statusLabel"></div>
+        </div>
+        
+        <div class="advice-box">
+            <strong>🤖 AI વિશ્લેષણ અને સલાહ:</strong>
+            <p id="aiAdvice" style="font-size: 14px; color: #333;"></p>
+        </div>
+        
+        <div class="advice-box" style="border-left-color: #f39c12;">
+            <strong>📋 દૈનિક ફેરફાર:</strong>
+            <p id="dailyTips" style="font-size: 14px; color: #333;"></p>
+        </div>
+        
+        <button onclick="window.print()" style="background: #7f8c8d; margin-top: 10px;">રિપોર્ટ ડાઉનલોડ કરો</button>
+    </div>
+</div>
+
+<script>
+function calculateAIHealth() {
+    const name = document.getElementById('userName').value || "મિત્ર";
+    const weight = parseFloat(document.getElementById('weight').value);
+    const height = parseFloat(document.getElementById('height').value) / 100;
+    
+    if(!weight || !height) { alert("કૃપા કરીને બધી વિગતો ભરો!"); return; }
+
+    const bmi = (weight / (height * height)).toFixed(1);
+    let score = 0;
+    let color = "";
+    let status = "";
+    let aiMsg = "";
+    let tips = "";
+
+    // Score & Logic
+    if (bmi >= 18.5 && bmi <= 24.9) {
+        score = 95 - (Math.abs(22 - bmi) * 2); // Best range
+        color = "#27ae60"; // Green
+        status = "તમે સંપૂર્ણ ફિટ છો!";
+        aiMsg = "તમારો BMI આદર્શ છે. AI મુજબ તમારું શરીર સંતુલિત છે. સ્નાયુઓની મજબૂતી જાળવવા પર ધ્યાન આપો.";
+        tips = "રોજ 7 કલાકની ઊંઘ અને પ્રોટીનયુક્ત ખોરાક ચાલુ રાખો.";
+    } else if (bmi >= 25 && bmi < 30) {
+        score = 75 - (bmi - 25) * 5;
+        color = "#f39c12"; // Orange
+        status = "વજન થોડું વધારે છે";
+        aiMsg = "AI ચેતવણી: તમારું વજન હૃદય પર દબાણ વધારી શકે છે. ખાંડ અને મેંદો તરત જ બંધ કરવાની જરૂર છે.";
+        tips = "રોજ 45 મિનિટ કાર્ડિયો કસરત અને રાત્રે હલકો ખોરાક લો.";
+    } else if (bmi >= 30) {
+        score = 50 - (bmi - 30) * 3;
+        color = "#e74c3c"; // Red
+        status = "મેદસ્વીતા (સાવચેત રહો)";
+        aiMsg = "AI વિશ્લેષણ મુજબ તમને ડાયાબિટીસ કે BP નું જોખમ હોઈ શકે છે. વજન ઘટાડવું હવે જરૂરિયાત છે.";
+        tips = "તળેલું બિલકુલ બંધ કરો. રોજ 10,000 ડગલાં ચાલવાનું શરૂ કરો.";
+    } else {
+        score = 65 - (18.5 - bmi) * 10;
+        color = "#3498db"; // Blue
+        status = "વજન ઓછું છે";
+        aiMsg = "તમારા શરીરમાં પોષક તત્વોની ઉણપ હોઈ શકે છે. સ્નાયુ વધારવા માટે આહારમાં ફેરફાર કરો.";
+        tips = "કેળા, દૂધ અને પનીર જેવો પૌષ્ટિક ખોરાક લો.";
+    }
+
+    document.getElementById('welcome').innerText = "નમસ્તે, " + name;
+    document.getElementById('bmiVal').innerText = "BMI: " + bmi;
+    document.getElementById('percentVal').innerText = "ફિટનેસ: " + Math.max(score, 10).toFixed(0) + "%";
+    document.getElementById('statusLabel').innerText = status;
+    document.getElementById('scoreColor').style.background = color;
+    document.getElementById('aiAdvice').innerText = aiMsg;
+    document.getElementById('dailyTips').innerText = tips;
+    
+    document.getElementById('resultBox').style.display = "block";
+}
+</script>
+
+</body>
+</html>
